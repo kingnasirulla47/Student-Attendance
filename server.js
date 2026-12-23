@@ -1,6 +1,10 @@
 
 require('dotenv').config();
 
+// DNS workaround for MongoDB Atlas SRV lookup
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -95,7 +99,7 @@ async function start() {
     console.log('Connected to MongoDB successfully!');
 
     app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+      console.log(`Server running at http://localhost:${PORT}`);
     });
 
   } catch (error) {
