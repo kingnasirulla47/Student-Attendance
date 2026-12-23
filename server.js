@@ -83,14 +83,17 @@ app.use((error, req, res, next) => {
 });
 
 // Connect to MongoDB and start server
+
 async function start() {
   try {
     if (!process.env.MONGODB_URI) {
-      throw new Error('MONGODB_URI is missing in .env');
+      throw new Error('MONGODB_URI is missing');
     }
 
+    console.log('MongoDB URI exists:', Boolean(process.env.MONGODB_URI));
+
     await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000
+      serverSelectionTimeoutMS: 15000
     });
 
     await User.init();
@@ -98,14 +101,26 @@ async function start() {
     console.log('Connected to MongoDB successfully!');
 
     app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}`);
+      console.log(`Server running on port ${PORT}`);
     });
 
   } catch (error) {
-    console.error('Could not connect to MongoDB:', error.message);
+    console.error('MongoDB connection failed!');
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error code:', error.code);
+
+    if (error.reason?.servers) {
+      for (const [address, server] of error.reason.servers) {
+        console.error('Server:', address);
+        console.error('Server error:', server.error?.message);
+      }
+    }
+
     process.exit(1);
   }
 }
+
 
 mongoose.connection.on('disconnected', () => {
   console.warn('MongoDB disconnected');
