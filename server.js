@@ -1,9 +1,4 @@
 
-const dns = require('dns');
-
-// Fix Node.js DNS resolution for MongoDB Atlas
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
 require('dotenv').config();
 
 const path = require('path');
@@ -83,7 +78,6 @@ app.use((error, req, res, next) => {
 });
 
 // Connect to MongoDB and start server
-
 async function start() {
   try {
     if (!process.env.MONGODB_URI) {
@@ -120,7 +114,6 @@ async function start() {
     process.exit(1);
   }
 }
-
 
 mongoose.connection.on('disconnected', () => {
   console.warn('MongoDB disconnected');
